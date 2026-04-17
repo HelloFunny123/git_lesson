@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Good or Get Out — Ultimate Crash Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* =============================================
+   CSS VARIABLES — DARK / LIGHT THEME
+   ============================================= */
+:root {
+  --bg-primary: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d;
+  --bg-card: #1c2128;
+  --border: #30363d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+  --accent-green: #3fb950;
+  --accent-blue: #58a6ff;
+  --accent-orange: #f0883e;
+  --accent-red: #f85149;
+  --accent-purple: #bc8cff;
+  --accent-yellow: #d29922;
+  --code-bg: #161b22;
+  --code-border: #30363d;
+  --toc-active-bg: #1f3a5f;
+  --toc-active-color: #58a6ff;
+  --search-bg: #21262d;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --tip-bg: #1a2f1a;
+  --tip-border: #3fb950;
+  --warn-bg: #2d1f0d;
+  --warn-border: #f0883e;
+  --danger-bg: #2d1016;
+  --danger-border: #f85149;
+  --info-bg: #0d1f33;
+  --info-border: #58a6ff;
+}
+[data-theme="light"] {
+  --bg-primary: #f6f8fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0f2f5;
+  --bg-card: #ffffff;
+  --border: #d0d7de;
+  --text-primary: #1f2328;
+  --text-secondary: #57606a;
+  --text-muted: #6e7781;
+  --accent-green: #1a7f37;
+  --accent-blue: #0969da;
+  --accent-orange: #bc4c00;
+  --accent-red: #cf222e;
+  --accent-purple: #8250df;
+  --accent-yellow: #9a6700;
+  --code-bg: #f6f8fa;
+  --code-border: #d0d7de;
+  --toc-active-bg: #dbeafe;
+  --toc-active-color: #0969da;
+  --search-bg: #f0f2f5;
+  --shadow: 0 8px 32px rgba(0,0,0,0.12);
+  --tip-bg: #dcfce7;
+  --tip-border: #1a7f37;
+  --warn-bg: #fff7ed;
+  --warn-border: #bc4c00;
+  --danger-bg: #fee2e2;
+  --danger-border: #cf222e;
+  --info-bg: #dbeafe;
+  --info-border: #0969da;
+}
+
+/* =============================================
+   RESET & BASE
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  transition: background 0.3s, color 0.3s;
+}
+a { color: var(--accent-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.875em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--accent-green);
+}
+h1,h2,h3,h4 { line-height: 1.3; font-weight: 700; }
+p { margin-bottom: 1em; color: var(--text-secondary); }
+p strong { color: var(--text-primary); }
+ul, ol { padding-left: 1.5em; margin-bottom: 1em; color: var(--text-secondary); }
+li { margin-bottom: 0.35em; }
+
+/* =============================================
+   TOPBAR
+   ============================================= */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: 60px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem;
+  box-shadow: var(--shadow);
+}
+.topbar-left { display: flex; align-items: center; gap: 1rem; }
+.topbar-logo {
+  font-size: 1.1rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.hamburger {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  color: var(--text-primary); font-size: 1.2rem; padding: 4px 8px;
+}
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+#search-bar {
+  padding: 6px 56px 6px 36px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--search-bg);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  width: 220px;
+  outline: none;
+  transition: border 0.2s, width 0.3s;
+}
+#search-bar:focus { border-color: var(--accent-blue); width: 280px; }
+.search-wrap { position: relative; }
+.search-wrap .fa-search {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 0.8rem; pointer-events: none;
+}
+#search-count {
+  position: absolute; right: 28px; top: 50%; transform: translateY(-50%);
+  font-size: 0.68rem; color: var(--accent-blue); white-space: nowrap;
+  pointer-events: none; display: none;
+}
+#search-count.visible { display: block; }
+#search-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  font-size: 0.8rem; padding: 2px 5px; display: none; align-items: center;
+  border-radius: 3px; line-height: 1;
+}
+#search-clear.visible { display: flex; }
+#search-clear:hover { color: var(--text-primary); background: var(--border); }
+mark.mark-active { background: rgba(210,153,34,0.75); outline: 2px solid var(--accent-yellow); }
+#sidebar-overlay {
+  display: none; position: fixed; inset: 60px 0 0 0;
+  background: rgba(0,0,0,0.5); z-index: 899;
+}
+#sidebar-overlay.visible { display: block; }
+#theme-toggle {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 50%;
+  width: 36px; height: 36px;
+  cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+#theme-toggle:hover { background: var(--border); }
+#progress-bar {
+  position: fixed; top: 60px; left: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+  z-index: 999; transition: width 0.1s;
+  width: 0%;
+}
+
+/* =============================================
+   LAYOUT
+   ============================================= */
+#layout {
+  display: flex;
+  margin-top: 60px;
+  min-height: calc(100vh - 60px);
+}
+
+/* =============================================
+   SIDEBAR
+   ============================================= */
+#sidebar {
+  width: 280px;
+  min-width: 280px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 1.25rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  transition: transform 0.3s;
+}
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.toc-header {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 0 1.25rem 0.5rem;
+}
+.toc-section { margin-bottom: 0.25rem; }
+.toc-section-title {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.45rem 1.25rem;
+  font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
+  cursor: pointer; user-select: none;
+  border-radius: 4px; margin: 0 0.5rem;
+  transition: background 0.15s, color 0.15s;
+}
+.toc-section-title:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.toc-section-title .chevron { font-size: 0.65rem; transition: transform 0.2s; }
+.toc-section-title.open .chevron { transform: rotate(90deg); }
+.toc-items { display: none; }
+.toc-section.open .toc-items { display: block; }
+.toc-link {
+  display: block;
+  padding: 0.35rem 1.25rem 0.35rem 2rem;
+  font-size: 0.78rem; color: var(--text-muted);
+  cursor: pointer; border-radius: 4px; margin: 0 0.5rem;
+  transition: background 0.15s, color 0.15s;
+  border-left: 2px solid transparent;
+}
+.toc-link:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+.toc-link.active {
+  background: var(--toc-active-bg);
+  color: var(--toc-active-color);
+  border-left-color: var(--toc-active-color);
+  font-weight: 600;
+}
+
+/* =============================================
+   MAIN CONTENT
+   ============================================= */
+#content {
+  flex: 1;
+  padding: 2rem 3rem 4rem;
+  /* max-width: 900px; */
+  overflow-x: hidden;
+}
+@media (max-width: 1100px) { #content { padding: 2rem 2rem 4rem; } }
+
+/* =============================================
+   HERO
+   ============================================= */
+#hero {
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 3rem 2.5rem;
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+#hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(63,185,80,0.1), transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-block;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; border-radius: 20px;
+  padding: 4px 14px; margin-bottom: 1rem;
+}
+#hero h1 {
+  font-size: 2.4rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--text-primary) 40%, var(--accent-green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 0.75rem;
+}
+#hero .subtitle {
+  font-size: 1.1rem; color: var(--text-secondary);
+  margin-bottom: 1.75rem; max-width: 600px;
+}
+.hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.hero-stat { display: flex; flex-direction: column; }
+.hero-stat .num { font-size: 1.5rem; font-weight: 800; color: var(--accent-blue); }
+.hero-stat .lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.hero-outcomes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.outcome-chip {
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 14px;
+  font-size: 0.78rem; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px;
+}
+.outcome-chip i { color: var(--accent-green); font-size: 0.7rem; }
+
+/* =============================================
+   SECTION HEADINGS
+   ============================================= */
+.section-block { margin-bottom: 3.5rem; }
+.section-number {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--accent-blue);
+  margin-bottom: 0.3rem;
+}
+.section-block h2 {
+  font-size: 1.75rem; font-weight: 800;
+  color: var(--text-primary);
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.section-block h2 i { color: var(--accent-green); font-size: 1.3rem; }
+.section-block h3 {
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--text-primary);
+  margin: 1.75rem 0 0.75rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.section-block h3 i { color: var(--accent-orange); font-size: 0.95rem; }
+
+/* =============================================
+   CODE BLOCKS
+   ============================================= */
+.code-block {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  margin: 1.25rem 0;
+  overflow: hidden;
+}
+.code-block-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem; color: var(--text-muted);
+}
+.code-block-header .lang-tag {
+  font-family: 'Fira Code', monospace;
+  color: var(--accent-green);
+  font-weight: 600;
+}
+.copy-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 4px;
+  padding: 3px 10px; font-size: 0.72rem; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: all 0.2s;
+}
+.copy-btn:hover { color: var(--text-primary); border-color: var(--accent-blue); }
+.copy-btn.copied { color: var(--accent-green); border-color: var(--accent-green); }
+.code-block pre {
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+  margin: 0;
+}
+.code-block pre .cmd { color: var(--accent-green); }
+.code-block pre .flag { color: var(--accent-orange); }
+.code-block pre .str { color: var(--accent-yellow); }
+.code-block pre .comment { color: var(--text-muted); font-style: italic; }
+.code-block pre .err { color: var(--accent-red); }
+.code-block pre .ok { color: var(--accent-green); }
+
+/* =============================================
+   CALLOUT BOXES
+   ============================================= */
+.callout {
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  border-left: 4px solid;
+  display: flex; gap: 0.75rem;
+}
+.callout .callout-icon { font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+.callout-body { flex: 1; }
+.callout-body strong { display: block; margin-bottom: 0.25rem; font-size: 0.9rem; }
+.callout-body p { margin: 0; font-size: 0.88rem; }
+.callout.tip { background: var(--tip-bg); border-color: var(--tip-border); }
+.callout.tip .callout-icon { color: var(--accent-green); }
+.callout.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+.callout.warn .callout-icon { color: var(--accent-orange); }
+.callout.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+.callout.danger .callout-icon { color: var(--accent-red); }
+.callout.info { background: var(--info-bg); border-color: var(--info-border); }
+.callout.info .callout-icon { color: var(--accent-blue); }
+
+/* =============================================
+   CARDS
+   ============================================= */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1rem; margin: 1.25rem 0; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+.card .card-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.card h4 { font-size: 0.95rem; margin-bottom: 0.35rem; color: var(--text-primary); }
+.card p { font-size: 0.82rem; margin: 0; color: var(--text-muted); }
+
+/* =============================================
+   COMPARISON TABLE
+   ============================================= */
+.comparison-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.875rem; }
+.comparison-table th {
+  background: var(--bg-tertiary); color: var(--text-primary);
+  padding: 10px 14px; text-align: left; font-weight: 700;
+  border: 1px solid var(--border);
+}
+.comparison-table td {
+  padding: 9px 14px; border: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.comparison-table tr:hover td { background: var(--bg-tertiary); }
+.comparison-table .badge {
+  display: inline-block; border-radius: 4px; padding: 2px 8px;
+  font-size: 0.72rem; font-weight: 700; font-family: 'Fira Code', monospace;
+}
+.badge-green { background: rgba(63,185,80,0.15); color: var(--accent-green); }
+.badge-orange { background: rgba(240,136,62,0.15); color: var(--accent-orange); }
+.badge-red { background: rgba(248,81,73,0.15); color: var(--accent-red); }
+.badge-blue { background: rgba(88,166,255,0.15); color: var(--accent-blue); }
+
+/* =============================================
+   WORKFLOW STEPS
+   ============================================= */
+.workflow {
+  display: flex; flex-direction: column; gap: 0;
+  margin: 1.25rem 0; position: relative;
+}
+.workflow::before {
+  content: '';
+  position: absolute; left: 18px; top: 24px; bottom: 24px;
+  width: 2px; background: var(--border);
+}
+.workflow-step {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 0.75rem 0; position: relative;
+}
+.step-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg-tertiary); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700; color: var(--accent-blue);
+  flex-shrink: 0; z-index: 1;
+}
+.step-body { flex: 1; }
+.step-body strong { color: var(--text-primary); font-size: 0.9rem; display: block; margin-bottom: 0.2rem; }
+.step-body span { font-size: 0.82rem; color: var(--text-muted); }
+
+/* =============================================
+   MERGE CONFLICT VISUALIZER
+   ============================================= */
+.conflict-viz {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.82rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1.25rem 0;
+}
+.conflict-viz .cv-bar {
+  padding: 6px 14px;
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.cv-current { background: rgba(248,81,73,0.1); }
+.cv-separator { background: rgba(88,166,255,0.08); }
+.cv-incoming { background: rgba(63,185,80,0.1); }
+.conflict-line {
+  padding: 4px 14px; display: flex; align-items: center; gap: 10px;
+}
+.conflict-line.head-line { background: rgba(248,81,73,0.06); }
+.conflict-line.sep-line { background: rgba(88,166,255,0.05); }
+.conflict-line.inc-line { background: rgba(63,185,80,0.06); }
+.conflict-line .ln { color: var(--text-muted); min-width: 20px; text-align: right; user-select: none; }
+.conflict-line .marker { font-weight: 700; }
+.conflict-line.head-line .marker { color: var(--accent-red); }
+.conflict-line.sep-line .marker { color: var(--accent-blue); }
+.conflict-line.inc-line .marker { color: var(--accent-green); }
+.conflict-line .code-text { color: var(--text-secondary); }
+.conflict-annotation {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  padding: 4px 14px;
+  font-style: italic;
+}
+.ca-red { background: rgba(248,81,73,0.06); color: var(--accent-red); }
+.ca-green { background: rgba(63,185,80,0.06); color: var(--accent-green); }
+.ca-blue { background: rgba(88,166,255,0.05); color: var(--accent-blue); }
+
+/* =============================================
+   TERMINAL SIMULATOR
+   ============================================= */
+#terminal-widget {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow);
+}
+.terminal-titlebar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 14px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot-red { background: #f85149; }
+.dot-yellow { background: #d29922; }
+.dot-green { background: #3fb950; }
+.terminal-title {
+  flex: 1; text-align: center;
+  font-size: 0.75rem; color: #8b949e; font-family: 'Fira Code', monospace;
+}
+.terminal-body {
+  padding: 1rem 1.25rem;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  min-height: 90px;
+}
+.t-prompt { color: #3fb950; }
+.t-cmd { color: #e6edf3; }
+.t-out { color: #8b949e; }
+.t-tip { color: #58a6ff; }
+.t-cursor { display: inline-block; width: 8px; height: 14px; background: #58a6ff; animation: blink 1s infinite; vertical-align: middle; margin-left: 2px; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+.terminal-footer {
+  display: flex; justify-content: flex-end;
+  padding: 6px 14px; border-top: 1px solid #30363d; background: #161b22;
+}
+.t-next-btn {
+  background: none; border: 1px solid #30363d; color: #8b949e;
+  border-radius: 4px; padding: 3px 12px; font-size: 0.72rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.t-next-btn:hover { color: #58a6ff; border-color: #58a6ff; }
+
+/* =============================================
+   SCENARIO BOX
+   ============================================= */
+.scenario {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin: 1.25rem 0;
+}
+.scenario-header {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.82rem; font-weight: 700;
+}
+.scenario-header.fire { background: rgba(248,81,73,0.12); color: var(--accent-red); }
+.scenario-header.story { background: rgba(88,166,255,0.1); color: var(--accent-blue); }
+.scenario-header.pro { background: rgba(63,185,80,0.1); color: var(--accent-green); }
+.scenario-body { padding: 1rem 1.1rem; background: var(--bg-card); font-size: 0.875rem; }
+.scenario-body p { color: var(--text-secondary); margin-bottom: 0.5em; }
+.scenario-body p:last-child { margin-bottom: 0; }
+
+/* =============================================
+   CHAOS ILLUSTRATION (Why Git section)
+   ============================================= */
+.chaos-folder {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.folder-item {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 12px;
+  font-family: 'Fira Code', monospace; font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.folder-item i { font-size: 0.9rem; }
+.fi-folder { color: var(--accent-yellow); }
+.fi-zip { color: var(--accent-orange); }
+.fi-latest { border-color: var(--accent-green); color: var(--accent-green); }
+
+/* =============================================
+   HIGHLIGHT SEARCH
+   ============================================= */
+mark {
+  background: rgba(210,153,34,0.35);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+#footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 3rem;
+  display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between;
+}
+.footer-left h3 { font-size: 1rem; color: var(--text-primary); margin-bottom: 0.35rem; }
+.footer-left p { font-size: 0.82rem; color: var(--text-muted); margin: 0; }
+.download-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+  color: #fff; border-radius: 8px;
+  padding: 10px 22px; font-size: 0.88rem; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.download-btn:hover { opacity: 0.88; text-decoration: none; }
+
+/* =============================================
+   BACK TO TOP
+   ============================================= */
+#back-to-top {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent-blue); color: #fff;
+  border: none; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+#back-to-top.visible { opacity: 1; pointer-events: auto; }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 860px) {
+  #sidebar {
+    position: fixed; top: 60px; left: 0; bottom: 0;
+    transform: translateX(-100%); z-index: 900;
+  }
+  #sidebar.open { transform: translateX(0); }
+  .hamburger { display: flex; }
+  #content { padding: 1.5rem 1.25rem 4rem; max-width: 100%; }
+  #hero h1 { font-size: 1.8rem; }
+  #search-bar { width: 160px; }
+  #search-bar:focus { width: 200px; }
+  #footer { padding: 2rem 1.25rem; }
+}
+@media (max-width: 500px) {
+  .hero-stats { gap: 1rem; }
+  #hero { padding: 2rem 1.25rem; }
+  .card-grid { grid-template-columns: 1fr; }
+  #search-bar { width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== TOPBAR ==================== -->
+<nav id="topbar">
+  <div class="topbar-left">
+    <button class="hamburger" id="hamburger-btn" aria-label="Toggle menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <span class="topbar-logo"><i class="fa-brands fa-git-alt"></i> Git Good or Get Out</span>
+  </div>
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <i class="fa-solid fa-search"></i>
+      <input type="text" id="search-bar" placeholder="Search… (Ctrl+K)" autocomplete="off" spellcheck="false">
+      <span id="search-count"></span>
+      <button id="search-clear" title="Clear search" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <button id="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+  </div>
+</nav>
+<div id="progress-bar"></div>
+
+<!-- ==================== LAYOUT ==================== -->
+<div id="sidebar-overlay"></div>
+<div id="layout">
+
+  <!-- ========== SIDEBAR TOC ========== -->
+  <nav id="sidebar">
+    <div class="toc-header">Table of Contents</div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>Introduction</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('hero')">Course Overview</a>
+        <a class="toc-link" onclick="navTo('why-git')">Why Git?</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>1. Setup &amp; Config</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('install')">Install &amp; Version</a>
+        <a class="toc-link" onclick="navTo('config')">Configure Identity</a>
+        <a class="toc-link" onclick="navTo('repos')">Repositories</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>2. Basic Workflow</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('tracking')">Tracking Files</a>
+        <a class="toc-link" onclick="navTo('committing')">Committing</a>
+        <a class="toc-link" onclick="navTo('commit-messages')">Commit Messages</a>
+        <a class="toc-link" onclick="navTo('history')">Viewing History</a>
+        <a class="toc-link" onclick="navTo('checkout-commit')">Checkout a Commit</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>3. GitHub &amp; Remotes</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('git-vs-github')">Git vs GitHub</a>
+        <a class="toc-link" onclick="navTo('remotes')">Remotes &amp; Origin</a>
+        <a class="toc-link" onclick="navTo('push-pull')">Push &amp; Pull</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>4. Branching &amp; PRs</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('branches')">Creating Branches</a>
+        <a class="toc-link" onclick="navTo('upstream')">Upstream &amp; Tracking</a>
+        <a class="toc-link" onclick="navTo('pull-requests')">Pull Requests</a>
+        <a class="toc-link" onclick="navTo('team-workflow')">Team Workflow</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>5. Merge Conflicts</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('why-conflicts')">Why Conflicts Happen</a>
+        <a class="toc-link" onclick="navTo('resolve-conflicts')">Resolving Conflicts</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>6. Savior Commands</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('git-stash')">Git Stash</a>
+        <a class="toc-link" onclick="navTo('git-reset')">Git Reset</a>
+        <a class="toc-link" onclick="navTo('git-revert')">Git Revert</a>
+      </div>
+    </div>
+
+    <div class="toc-section open">
+      <div class="toc-section-title open" onclick="toggleSection(this)">
+        <span>7. GUI Power</span><i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="toc-items">
+        <a class="toc-link" onclick="navTo('gui')">WebStorm / VSCode</a>
+        <a class="toc-link" onclick="navTo('gui-pr')">GUI Pull Requests</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main id="content">
+
+    <!-- =========================================
+         HERO
+         ========================================= -->
+    <section id="hero" class="section-block">
+      <div class="hero-badge"><i class="fa-brands fa-git-alt"></i> &nbsp;Full Crash Course</div>
+      <h1>Git Good or Get Out</h1>
+      <p class="subtitle">The ultimate non-nonsense Git &amp; GitHub crash course — from <code>git init</code> to saving production on a Friday.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="num">8</span><span class="lbl">Core Sections</span></div>
+        <div class="hero-stat"><span class="num">50+</span><span class="lbl">Commands Covered</span></div>
+        <div class="hero-stat"><span class="num">100%</span><span class="lbl">Practical Focus</span></div>
+      </div>
+      <div class="hero-outcomes">
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Track code changes</span>
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Collaborate with teams</span>
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Resolve merge conflicts</span>
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Write clean commits</span>
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Fix broken production</span>
+        <span class="outcome-chip"><i class="fa-solid fa-check"></i> Cherry-pick &amp; stash</span>
+      </div>
+
+      <!-- Terminal tip widget -->
+      <div id="terminal-widget" style="margin-top:2rem;">
+        <div class="terminal-titlebar">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+          <span class="terminal-title">terminal — tip of the day</span>
+        </div>
+        <div class="terminal-body" id="term-body">
+          <div><span class="t-prompt">user@dev $</span> <span class="t-cmd" id="term-cmd">git tip</span></div>
+          <div id="term-output" class="t-tip"></div>
+          <span class="t-cursor"></span>
+        </div>
+        <div class="terminal-footer">
+          <button class="t-next-btn" onclick="nextTip()"><i class="fa-solid fa-shuffle"></i> Next Tip</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         WHY GIT
+         ========================================= -->
+    <section id="why-git" class="section-block">
+      <div class="section-number">Section 0</div>
+      <h2><i class="fa-solid fa-circle-question"></i> Why Git? (The Problem)</h2>
+      <p>Imagine you're working on a coding project and you make a mistake that breaks everything. Without Git, you'd have no easy way to go back and undo the changes. <strong>You're toasted.</strong></p>
+      <p>Git is the industry standard. Most companies, teams, and open-source projects use Git, so naturally every job description mentions it. Learning it isn't just a nice-to-have — <strong>it's your "get good or get out" moment.</strong></p>
+
+      <h3><i class="fa-solid fa-folder-open"></i> The Manual Versioning Nightmare</h3>
+      <p>Without Git, your workflow would look something like this:</p>
+
+      <div class="chaos-folder">
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_v1</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_v2</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_v3</div>
+        <div class="folder-item fi-latest"><i class="fa-solid fa-file-zipper fi-zip"></i> my_project_v3_Johns_changes.zip</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_v4</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_v5_combined</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_FINAL</div>
+        <div class="folder-item"><i class="fa-solid fa-folder fi-folder"></i> my_project_FINAL_v2_real</div>
+      </div>
+
+      <p>Now imagine doing this with <strong>10 developers</strong> each working on different features. It's a recipe for chaos, lost work, and countless hours wasted on version management instead of actual coding.</p>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+        <div class="callout-body">
+          <strong>Git solves all of this — and more</strong>
+          <p>Git tracks every change automatically, allows multiple people to work on the same project seamlessly, and lets you easily navigate through your project's history. No more <code>final_v2_REAL_FINAL.zip</code> files.</p>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-diagram-project"></i> What is Git?</h3>
+      <p>Git is a <strong>distributed Version Control System</strong>. Let's break it down:</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">📜</div>
+          <h4>Version Control</h4>
+          <p>Tracks and manages code changes over time — who changed what and when.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h4>Distributed</h4>
+          <p>Every developer's computer has a <em>complete copy</em> of the codebase including its entire history.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🕵️</div>
+          <h4>git blame</h4>
+          <p>Know exactly who changed which line and when — useful for accountability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SETUP & CONFIG
+         ========================================= -->
+    <section id="install" class="section-block">
+      <div class="section-number">Section 1</div>
+      <h2><i class="fa-solid fa-gear"></i> Setup &amp; Configuration</h2>
+      <p>To get started you need Git installed. Google <em>"download git"</em> and get it for your operating system — it's two clicks away.</p>
+
+      <h3><i class="fa-solid fa-terminal"></i> Check Your Installation</h3>
+      <p>Once installed, open your terminal and verify:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="cmd">git</span> <span class="flag">--version</span>
+<span class="comment"># Output example: git version 2.43.0</span></pre>
+      </div>
+    </section>
+
+    <section id="config" class="section-block">
+      <h3><i class="fa-solid fa-id-card"></i> Configure Your Identity</h3>
+      <p>Git needs to know who you are. This information is attached to every commit you make, so your colleagues know who to blame.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Set your name globally</span>
+<span class="cmd">git</span> config <span class="flag">--global</span> user.name <span class="str">'Your Name'</span>
+
+<span class="comment"># Set your email globally</span>
+<span class="cmd">git</span> config <span class="flag">--global</span> user.email <span class="str">'you@example.com'</span></pre>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span>
+        <div class="callout-body">
+          <strong>Why --global?</strong>
+          <p>The <code>--global</code> flag sets this for all repositories on your machine. You can also set per-repo config by omitting the flag inside a specific repo folder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="repos" class="section-block">
+      <h3><i class="fa-solid fa-database"></i> Repositories</h3>
+      <p>A <strong>repo (repository)</strong> is where Git tracks everything in your project. Think of it like a folder that stores all the versions of your code. Simply put: if a folder is being tracked by Git, we call it a repo.</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Initialize a new Git repository</span>
+<span class="cmd">git</span> init
+
+<span class="comment"># Fix the default branch name to 'main' (modern standard)</span>
+<span class="cmd">git</span> config <span class="flag">--global</span> init.defaultBranch main</pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="callout-body">
+          <strong>Master vs Main</strong>
+          <p>In previous versions of Git, the default branch was called <code>master</code>. Nowadays <code>main</code> is the standard. Set <code>init.defaultBranch main</code> globally so all new repos use <code>main</code> from the start.</p>
+        </div>
+      </div>
+
+      <p>After running <code>git init</code> a hidden <code>.git</code> folder is created inside your directory. <strong>Do not touch this folder</strong> — Git handles everything inside it: commit history, branches, remote info, and more.</p>
+      <p><em>Most frameworks (React, Node, etc.) will auto-initialize a Git repo for you — that's how integrated Git is into every developer's life.</em></p>
+    </section>
+
+    <!-- =========================================
+         BASIC WORKFLOW
+         ========================================= -->
+    <section id="tracking" class="section-block">
+      <div class="section-number">Section 2</div>
+      <h2><i class="fa-solid fa-code-branch"></i> The Basic Workflow</h2>
+
+      <h3><i class="fa-solid fa-magnifying-glass"></i> Checking Status</h3>
+      <p>After creating files, run <code>git status</code> to see what Git is aware of:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="cmd">git</span> status
+<span class="comment"># Shows: current branch, untracked files, staged changes</span></pre>
+      </div>
+
+      <h3><i class="fa-solid fa-plus"></i> Staging Files (git add)</h3>
+      <p>Before committing, you must <em>stage</em> (add to tracking) the files you want to include:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Stage a specific file</span>
+<span class="cmd">git</span> add readme.md
+
+<span class="comment"># Stage ALL created, modified, or deleted files</span>
+<span class="cmd">git</span> add .
+
+<span class="comment"># The dot (.) is what you'll use most often in real projects</span></pre>
+      </div>
+    </section>
+
+    <section id="committing" class="section-block">
+      <h3><i class="fa-solid fa-camera"></i> Committing</h3>
+      <p>Committing in Git is like <strong>taking a snapshot of your project at a certain point in time</strong>. Think of it as creating a whole new copy of your folder and telling Git to remember when you did it. In the future, if anything happens, you can time-travel back to that snapshot.</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Stage everything and commit in sequence</span>
+<span class="cmd">git</span> add .
+<span class="cmd">git</span> commit <span class="flag">-m</span> <span class="str">'Add readme.md file'</span>
+
+<span class="comment"># Output: [main (root-commit) a1b2c3d] Add readme.md file</span></pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+        <div class="callout-body">
+          <strong>Commit Early, Commit Often</strong>
+          <p>Regular commits help you keep track of your progress and make it easier to revert to previous versions if you break something.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="commit-messages" class="section-block">
+      <h3><i class="fa-solid fa-pencil"></i> Writing Quality Commit Messages</h3>
+      <p>This is where most developers get it wrong. A quality commit message is written in the <strong>imperative mood</strong> — a grammatical mood that sounds like you're giving a command.</p>
+
+      <div class="scenario">
+        <div class="scenario-header pro"><i class="fa-solid fa-star"></i> The Golden Rule for Commit Messages</div>
+        <div class="scenario-body">
+          <p>Ask yourself: <em>"If applied to the codebase, this commit will ___"</em> and fill in the blank.</p>
+          <p><strong>Good examples:</strong> <code>Add login feature</code> &nbsp;•&nbsp; <code>Fix thread location bug</code> &nbsp;•&nbsp; <code>Upgrade packages</code> &nbsp;•&nbsp; <code>Improve mobile responsiveness</code></p>
+          <p><strong>Bad examples:</strong> <code>I added some stuff</code> &nbsp;•&nbsp; <code>Fixed bug</code> &nbsp;•&nbsp; <code>Today I woke up and drank some coffee then I sat at the table and added a few lines of code</code></p>
+          <p>Be direct and eliminate filler words. Short, sweet, imperative mood.</p>
+        </div>
+      </div>
+
+      <div class="card-grid" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-icon" style="color:var(--accent-red)">✗</div>
+          <h4 style="color:var(--accent-red)">Bad</h4>
+          <p><code>added some changes to readme</code><br><code>fixed stuff</code><br><code>work in progress</code></p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="color:var(--accent-green)">✓</div>
+          <h4 style="color:var(--accent-green)">Good</h4>
+          <p><code>Modify readme heading</code><br><code>Fix user auth bug</code><br><code>Add AB testing feature</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="section-block">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> Viewing Commit History</h3>
+      <p>To see the history of all commits you've created:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="cmd">git</span> log
+<span class="comment"># Shows: commit hash, author, timestamp, message</span>
+
+<span class="comment"># Press 'q' to exit the log view</span></pre>
+      </div>
+      <p>Each commit contains a <strong>commit hash</strong> (a unique ID like <code>a1b2c3d4e5f6...</code>) automatically generated by Git, plus the author, timestamp, and message you provided.</p>
+    </section>
+
+    <section id="checkout-commit" class="section-block">
+      <h3><i class="fa-solid fa-time-travel"></i> Checking Out a Past Commit</h3>
+      <p>To view your repository as it looked at a specific commit in history:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Copy a commit hash from git log first, then:</span>
+<span class="cmd">git</span> checkout a1b2c3d4e5f6
+
+<span class="comment"># ⚠ You'll see: "You are in 'detached HEAD' state"</span>
+<span class="comment"># This is normal — you're viewing a past snapshot</span>
+
+<span class="comment"># Go back to the latest state</span>
+<span class="cmd">git</span> checkout main
+
+<span class="comment"># If you made changes in detached HEAD and want to discard them</span>
+<span class="cmd">git</span> checkout <span class="flag">-f</span> main</pre>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span>
+        <div class="callout-body">
+          <strong>What is "Detached HEAD"?</strong>
+          <p>In Git there is a concept of <strong>HEAD</strong> — a pointer that normally points to the latest commit on your current branch. When you <code>checkout</code> an older commit, the HEAD pointer detaches from the branch tip and points directly at that old commit. <em>None of your files or logs are deleted</em> — you're just viewing a past snapshot safely.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         GITHUB & REMOTES
+         ========================================= -->
+    <section id="git-vs-github" class="section-block">
+      <div class="section-number">Section 3</div>
+      <h2><i class="fa-brands fa-github"></i> GitHub &amp; Remotes</h2>
+
+      <h3><i class="fa-solid fa-scale-balanced"></i> Git vs GitHub</h3>
+      <div class="card-grid">
+        <div class="card" style="border-color:var(--accent-orange)">
+          <div class="card-icon">⚙️</div>
+          <h4>Git</h4>
+          <p>A <em>tool</em> you use locally to track code changes. Runs on your machine.</p>
+        </div>
+        <div class="card" style="border-color:var(--accent-blue)">
+          <div class="card-icon">☁️</div>
+          <h4>GitHub</h4>
+          <p>A <em>cloud platform</em> that stores your Git repositories online and enables collaboration.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="remotes" class="section-block">
+      <h3><i class="fa-solid fa-server"></i> Local vs Remote Repositories</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">💻</div>
+          <h4>Local Repository</h4>
+          <p>The version of the project on your own machine. Created via <code>git init</code>. Changes are private until pushed.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h4>Remote Repository</h4>
+          <p>A version stored on a server like GitHub, GitLab, or Bitbucket. Used to share code and sync between developers.</p>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-link"></i> Linking to a Remote (origin)</h3>
+      <p>When you clone a repository from GitHub, Git automatically names the remote <strong>origin</strong> — it's an alias for the remote URL. To link an existing local repo:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Link local repo to a remote (copy URL from GitHub)</span>
+<span class="cmd">git</span> remote add origin https://github.com/your-username/your-repo.git
+
+<span class="comment"># Rename branch to main if still on master</span>
+<span class="cmd">git</span> branch <span class="flag">-M</span> main
+
+<span class="comment"># You can have multiple remotes — just use a different name:</span>
+<span class="cmd">git</span> remote add backup https://gitlab.com/your-username/your-repo.git</pre>
+      </div>
+    </section>
+
+    <section id="push-pull" class="section-block">
+      <h3><i class="fa-solid fa-upload"></i> Push &amp; Pull</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Push local commits to GitHub (first time)</span>
+<span class="cmd">git</span> push <span class="flag">-u</span> origin main
+
+<span class="comment"># After the first push, you only need:</span>
+<span class="cmd">git</span> push
+
+<span class="comment"># Fetch changes from remote and merge into your local branch</span>
+<span class="cmd">git</span> pull
+
+<span class="comment"># 'git pull' is shorthand for:</span>
+<span class="cmd">git</span> pull origin main</pre>
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="callout-body">
+          <strong>Push Errors?</strong>
+          <p>If anything with Git goes wrong, it typically goes wrong at this point. If you get an error, copy the exact error message, paste it in Google, and fix it right there. These are almost always easily resolvable auth or upstream issues.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         BRANCHING & PRs
+         ========================================= -->
+    <section id="branches" class="section-block">
+      <div class="section-number">Section 4</div>
+      <h2><i class="fa-solid fa-code-branch"></i> Branching</h2>
+      <p>Branches in Git allow you to create <strong>different versions of your project</strong> — like making a copy at a specific moment in time. Whatever changes you make in this copied version won't affect the original. If everything works out, you can later merge your changes back. If not, no worries — the original remains safe.</p>
+
+      <h3><i class="fa-solid fa-plus-circle"></i> Creating &amp; Switching Branches</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Create a new branch</span>
+<span class="cmd">git</span> branch feature-branch
+
+<span class="comment"># Switch to a branch</span>
+<span class="cmd">git</span> checkout feature-branch
+
+<span class="comment"># Go back to main</span>
+<span class="cmd">git</span> checkout main
+
+<span class="comment"># 🚀 Pro tip: Create AND switch in one command</span>
+<span class="cmd">git</span> checkout <span class="flag">-b</span> feature-branch
+
+<span class="comment"># Create a new branch from a specific source branch</span>
+<span class="cmd">git</span> branch new-branch-name source-branch-name</pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="callout-body">
+          <strong>Important: New branches inherit the current branch's code</strong>
+          <p>When you create a new branch, it will be based on <em>the branch you're currently on</em>. So if you're on <code>main</code>, the new branch gets <code>main</code>'s code. If you're on a feature branch, the new branch inherits that branch's code instead. Always make sure you're on the right branch before creating a new one.</p>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-tag"></i> Branch Naming Tips</h3>
+      <p>Branch names should be short and explain what changes will be made on that branch:</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon" style="color:var(--accent-green)">✓</div>
+          <h4>Good Names</h4>
+          <p><code>feature/user-auth</code><br><code>fix/login-bug</code><br><code>chore/update-deps</code></p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="color:var(--accent-red)">✗</div>
+          <h4>Bad Names</h4>
+          <p><code>my-branch</code><br><code>test123</code><br><code>stuff</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="upstream" class="section-block">
+      <h3><i class="fa-solid fa-cloud-arrow-up"></i> Publishing a Branch (Upstream)</h3>
+      <p>After creating a local branch and committing changes, you need to push it to the remote so your team can see it:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># First push — sets upstream tracking</span>
+<span class="cmd">git</span> push <span class="flag">--set-upstream</span> origin feature-branch
+
+<span class="comment"># Shorthand version (does the same thing)</span>
+<span class="cmd">git</span> push <span class="flag">-u</span> origin feature-branch
+
+<span class="comment"># All future pushes on this branch (once upstream is set)</span>
+<span class="cmd">git</span> push</pre>
+      </div>
+      <div class="callout info">
+        <span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span>
+        <div class="callout-body">
+          <strong>What does "upstream" mean?</strong>
+          <p>An <strong>upstream branch</strong> is a remote branch that your local branch tracks. By setting it with <code>-u</code> or <code>--set-upstream</code>, you link your local feature branch to <code>origin/feature-branch</code>. After that, you just run <code>git push</code> with no extra arguments.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pull-requests" class="section-block">
+      <h3><i class="fa-solid fa-code-pull-request"></i> Pull Requests</h3>
+      <p>Once you've implemented and tested your feature, you'll want to <strong>merge it back into main</strong>. You do this through a Pull Request (PR). A pull request lets you share your changes with your team for review and feedback. Once approved and merged, your changes become part of the main branch.</p>
+      <p>To open a PR on GitHub: go to your repository → click <strong>Compare &amp; pull request</strong> or the <strong>Pull Requests</strong> tab → <strong>New pull request</strong> → select your feature branch → review the diff → click <strong>Create pull request</strong>.</p>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+        <div class="callout-body">
+          <strong>After merging, pull the changes locally</strong>
+          <p>The merge happened on the <em>remote</em> repository. To bring those changes into your local repo, switch to main and run <code>git pull</code>.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># After PR is merged on GitHub, update your local main</span>
+<span class="cmd">git</span> checkout main
+<span class="cmd">git</span> pull
+
+<span class="comment"># You can also merge branches locally (without GitHub)</span>
+<span class="cmd">git</span> merge feature-branch</pre>
+      </div>
+    </section>
+
+    <section id="team-workflow" class="section-block">
+      <h3><i class="fa-solid fa-people-group"></i> The Standard Team Workflow</h3>
+      <p>Here is the typical workflow you'll follow most of the time on a professional team:</p>
+      <div class="workflow">
+        <div class="workflow-step">
+          <div class="step-num">1</div>
+          <div class="step-body"><strong>Clone the repo</strong><span>Get a local copy of the remote repository with <code>git clone &lt;url&gt;</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <div class="step-body"><strong>Create a new branch</strong><span>Branch off main (or another base branch) for your feature or fix</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <div class="step-body"><strong>Make your changes</strong><span>Write code, add files, make progress</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">4</div>
+          <div class="step-body"><strong>Stage and commit</strong><span><code>git add .</code> then <code>git commit -m 'Your message'</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">5</div>
+          <div class="step-body"><strong>Push the branch to remote</strong><span><code>git push -u origin your-branch</code> (first time), then just <code>git push</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">6</div>
+          <div class="step-body"><strong>Open a Pull Request</strong><span>On GitHub, compare your branch with main and create a PR</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">7</div>
+          <div class="step-body"><strong>Review &amp; Merge</strong><span>Team lead or senior dev reviews, requests changes if needed, then merges</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">8</div>
+          <div class="step-body"><strong>Pull merged changes</strong><span><code>git checkout main</code> then <code>git pull</code> — then repeat from step 2</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         MERGE CONFLICTS
+         ========================================= -->
+    <section id="why-conflicts" class="section-block">
+      <div class="section-number">Section 5</div>
+      <h2><i class="fa-solid fa-code-merge"></i> Merge Conflicts</h2>
+      <p>Sometimes when two or more developers edit the <strong>same lines of code</strong>, Git gets confused. This is called a <strong>merge conflict</strong>. When this happens, Git asks you to manually choose which changes to keep.</p>
+
+      <h3><i class="fa-solid fa-user-group"></i> The Dev-Adrien vs Dev-JSM Scenario</h3>
+      <div class="scenario">
+        <div class="scenario-header story"><i class="fa-solid fa-book-open"></i> Real-World Scenario</div>
+        <div class="scenario-body">
+          <p><strong>Dev-Adrien</strong> creates branch <code>dev-adrien</code> from main, changes the heading in readme.md from "hello git" → "welcome to git", adds a new line, and opens a PR.</p>
+          <p><strong>Dev-JSM</strong> creates branch <code>dev-jsm</code> at the same time (also from main), changes the same heading to "heyo everyone welcome to my git guide", adds a different line, and opens a PR with a terrible commit message.</p>
+          <p>Dev-JSM's PR gets merged first (life isn't fair). Now when Dev-Adrien tries to merge their PR → <strong>"This branch has conflicts that must be resolved."</strong> Merging is blocked.</p>
+        </div>
+      </div>
+
+      <h3><i class="fa-solid fa-eye"></i> What a Conflict Looks Like</h3>
+      <div class="conflict-viz">
+        <div class="conflict-line head-line cv-bar"><span class="marker"><<<<<<< HEAD</span> <span style="color:var(--text-muted);font-size:0.72rem;">(your changes on dev-adrien)</span></div>
+        <div class="conflict-line head-line"><span class="ln">1</span><span class="code-text">welcome to git</span></div>
+        <div class="conflict-line head-line"><span class="ln">2</span><span class="code-text">this is coming from dev-adrien</span></div>
+        <div class="conflict-line sep-line cv-bar"><span class="marker">=======</span> <span style="color:var(--text-muted);font-size:0.72rem;">(separator)</span></div>
+        <div class="conflict-line inc-line"><span class="ln">1</span><span class="code-text">heyo everyone welcome to my git guide</span></div>
+        <div class="conflict-line inc-line"><span class="ln">2</span><span class="code-text">yo Johnny here</span></div>
+        <div class="conflict-line inc-line cv-bar"><span class="marker">>>>>>>> main</span> <span style="color:var(--text-muted);font-size:0.72rem;">(incoming changes from main)</span></div>
+        <div class="conflict-annotation ca-red">▲ Your changes (HEAD / current branch)</div>
+        <div class="conflict-annotation ca-blue">▲ Separator — everything above is yours, below is theirs</div>
+        <div class="conflict-annotation ca-green">▲ Incoming changes (from main branch)</div>
+      </div>
+    </section>
+
+    <section id="resolve-conflicts" class="section-block">
+      <h3><i class="fa-solid fa-wrench"></i> Resolving Merge Conflicts — Step by Step</h3>
+      <div class="workflow">
+        <div class="workflow-step">
+          <div class="step-num">1</div>
+          <div class="step-body"><strong>Check out to main</strong><span><code>git checkout main</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <div class="step-body"><strong>Pull the latest changes</strong><span><code>git pull</code> — gets the changes your teammate merged</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <div class="step-body"><strong>Check out to your branch</strong><span><code>git checkout dev-adrien</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">4</div>
+          <div class="step-body"><strong>Merge main into YOUR branch</strong><span><code>git merge main</code> — this surfaces the conflicts for you to fix</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">5</div>
+          <div class="step-body"><strong>Open the conflict file in your editor</strong><span>Look for the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> markers. Decide what to keep, edit manually (or use the GUI resolver), remove all conflict markers.</span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">6</div>
+          <div class="step-body"><strong>Stage, commit, and push</strong><span><code>git add .</code> → <code>git commit -m 'Resolve merge conflicts'</code> → <code>git push</code></span></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">7</div>
+          <div class="step-body"><strong>Return to your PR on GitHub</strong><span>The conflicts are gone. Tag your reviewer: "Merge conflicts resolved, please check."</span></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="cmd">git</span> checkout main
+<span class="cmd">git</span> pull
+<span class="cmd">git</span> checkout dev-adrien
+<span class="cmd">git</span> merge main
+<span class="comment"># ← Resolve conflicts in your editor here</span>
+<span class="cmd">git</span> add .
+<span class="cmd">git</span> commit <span class="flag">-m</span> <span class="str">'Resolve merge conflicts'</span>
+<span class="cmd">git</span> push</pre>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+        <div class="callout-body">
+          <strong>Merge Main INTO Your Branch — Not the Other Way Around</strong>
+          <p>Even though your ultimate goal is to merge <em>your branch into main</em>, you first merge <em>main into your branch</em> locally. This lets you resolve conflicts in your own sandbox before the PR, keeping the main branch clean.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+        <div class="callout-body">
+          <strong>Editor Conflict Resolvers</strong>
+          <p>Most IDEs (WebStorm, VS Code) have a visual merge conflict resolver. You'll typically see 3 options: <strong>Accept Current (yours)</strong>, <strong>Accept Incoming (theirs)</strong>, or <strong>Accept Both / Manual merge</strong>. In real-world conflicts you almost always want to combine code from both sides — use the manual approach and keep what matters from each.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SAVIOR COMMANDS
+         ========================================= -->
+    <section id="git-stash" class="section-block">
+      <div class="section-number">Section 6</div>
+      <h2><i class="fa-solid fa-life-ring"></i> The "Savior" Commands</h2>
+      <p>These commands let you manage changes, undo mistakes, and tweak your commit history. Think of them as your backup plan when things get messy.</p>
+
+      <h3><i class="fa-solid fa-box-archive"></i> Git Stash</h3>
+
+      <div class="scenario">
+        <div class="scenario-header story"><i class="fa-solid fa-book-open"></i> Scenario</div>
+        <div class="scenario-body">
+          <p>You're in the middle of implementing a feature. Your code isn't ready to commit. Suddenly, your boss tells you there's an urgent bug caused by a teammate and you need to fix it <em>now</em>. You can't commit half-done work. What do you do?</p>
+        </div>
+      </div>
+
+      <p><code>git stash</code> lets you <strong>temporarily save your uncommitted changes</strong> (both staged and unstaged) without actually committing them — so you can switch context and come back later.</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># Stash current uncommitted changes</span>
+<span class="cmd">git</span> stash
+<span class="comment"># Output: Saved working directory and index state WIP on dev-adrien</span>
+
+<span class="comment"># Now your working directory is clean — fix the urgent bug</span>
+<span class="cmd">git</span> add .
+<span class="cmd">git</span> commit <span class="flag">-m</span> <span class="str">'Fix critical bug'</span>
+<span class="cmd">git</span> push
+
+<span class="comment"># List all stashes</span>
+<span class="cmd">git</span> stash list
+<span class="comment"># Output: stash@{0}: WIP on dev-adrien: abc1234 last commit</span>
+
+<span class="comment"># Restore your stashed work</span>
+<span class="cmd">git</span> stash apply stash@{0}
+
+<span class="comment"># Apply the most recent stash (shorthand)</span>
+<span class="cmd">git</span> stash apply</pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="callout-body">
+          <strong>Stash + Urgent Fix on Same Lines = Mini Conflict</strong>
+          <p>If your stashed code and the urgent fix both touched the same lines, you'll get a small merge conflict when applying the stash. By now you know how to resolve those — remove the conflict markers, keep what you need from both.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="git-reset" class="section-block">
+      <h3><i class="fa-solid fa-rotate-left"></i> Git Reset</h3>
+      <p>Use <code>git reset</code> when you want to <strong>remove commits from history and move back to a previous commit</strong>, with options to keep or discard the changes those commits introduced.</p>
+
+      <div class="scenario">
+        <div class="scenario-header story"><i class="fa-solid fa-book-open"></i> Scenario</div>
+        <div class="scenario-body">
+          <p>You made 5 commits. The last 2 commits introduced bad code that breaks things. You want to remove those 2 commits from history. You can choose whether to keep the changes (so you can fix them) or discard them entirely.</p>
+        </div>
+      </div>
+
+      <h3>The Three Modes of git reset</h3>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>Command</th>
+            <th>Commit History</th>
+            <th>Staged Changes</th>
+            <th>Working Directory</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-green">--soft</span></td>
+            <td><code>git reset --soft &lt;hash&gt;</code></td>
+            <td>Removes commits after hash</td>
+            <td>Changes are <strong>staged</strong></td>
+            <td>Changes remain</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">--mixed</span> (default)</td>
+            <td><code>git reset &lt;hash&gt;</code></td>
+            <td>Removes commits after hash</td>
+            <td>Changes are <strong>unstaged</strong></td>
+            <td>Changes remain</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">--hard</span></td>
+            <td><code>git reset --hard &lt;hash&gt;</code></td>
+            <td>Removes commits after hash</td>
+            <td>Changes are <strong>discarded</strong></td>
+            <td>Changes are <strong>gone</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># 1. Find the commit you want to reset back to</span>
+<span class="cmd">git</span> log
+<span class="comment"># Press 'q' to exit, copy the hash of the commit you want to keep</span>
+
+<span class="comment"># 2. Mixed reset (default) — removes commits, keeps changes unstaged</span>
+<span class="cmd">git</span> reset a1b2c3d4
+
+<span class="comment"># 3. Soft reset — removes commits, keeps changes staged</span>
+<span class="cmd">git</span> reset <span class="flag">--soft</span> a1b2c3d4
+
+<span class="comment"># 4. Hard reset — removes commits AND discards all changes (DESTRUCTIVE)</span>
+<span class="cmd">git</span> reset <span class="flag">--hard</span> a1b2c3d4</pre>
+      </div>
+
+      <div class="scenario">
+        <div class="scenario-header fire"><i class="fa-solid fa-fire"></i> Fire Drill: Reset vs Revert — When to Use Which?</div>
+        <div class="scenario-body">
+          <p><strong>Use git reset</strong> when: You are working locally on your own branch, you haven't pushed the bad commits yet, or you want to clean up messy commits before opening a PR. It rewrites history — ideal for private branches.</p>
+          <p><strong>Use git revert</strong> when: The bad commit has already been pushed to a shared/remote branch (especially main). Revert is safe for public history because it <em>adds</em> a new commit that undoes the changes instead of erasing history. Your team's history stays intact.</p>
+          <p><strong>Never use <code>--hard</code> on shared/remote branches</strong> unless you are absolutely sure — it discards changes permanently.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="git-revert" class="section-block">
+      <h3><i class="fa-solid fa-arrow-rotate-left"></i> Git Revert</h3>
+      <p>Use <code>git revert</code> when you want to <strong>undo a commit's effects without deleting the commit from history</strong>. It creates a new commit that is the inverse of the target commit. Perfect for production — you maintain a transparent record of what happened.</p>
+
+      <div class="scenario">
+        <div class="scenario-header story"><i class="fa-solid fa-book-open"></i> Scenario</div>
+        <div class="scenario-body">
+          <p>You deployed a feature that broke production. You want to undo its effects. But you also want the logs to show: "Yes, we made a mistake, and here's the fix." No hiding tracks — full transparency for your team.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <pre><span class="comment"># 1. Find the commit hash of the commit you want to undo</span>
+<span class="cmd">git</span> log
+<span class="comment"># Copy the hash of the BAD commit (the one to undo), press 'q'</span>
+
+<span class="comment"># 2. Revert that commit</span>
+<span class="cmd">git</span> revert a1b2c3d4
+
+<span class="comment"># 3. Resolve any mini-conflicts if prompted, then:</span>
+<span class="cmd">git</span> add .
+<span class="cmd">git</span> revert <span class="flag">--continue</span>
+<span class="comment"># You may be asked for a commit message — save and exit (:qa! in vim)</span>
+
+<span class="comment"># 4. Check that a new "Revert" commit has been added to history</span>
+<span class="cmd">git</span> log
+<span class="comment"># Output: Revert "Add bad console log" ... (new commit at top)</span>
+
+<span class="comment"># 5. Push the revert commit</span>
+<span class="cmd">git</span> push</pre>
+      </div>
+
+      <div class="callout info">
+        <span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span>
+        <div class="callout-body">
+          <strong>Reset vs Revert — Summary</strong>
+          <p><strong>Reset:</strong> Hides your tracks — removes commits from history. Use on local/private branches.<br>
+          <strong>Revert:</strong> Shows your tracks — adds a new commit that undoes changes. Use on shared/remote branches.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         GUI / WEBSTORM
+         ========================================= -->
+    <section id="gui" class="section-block">
+      <div class="section-number">Section 7</div>
+      <h2><i class="fa-solid fa-desktop"></i> GUI Power — WebStorm &amp; VSCode</h2>
+      <p>Although commands like <code>git add</code>, <code>commit</code>, <code>push</code>, <code>merge</code>, <code>checkout</code>, <code>stash</code> and others may seem hard to remember, there is an alternative method. As developers we always discover more efficient techniques for repetitive tasks.</p>
+
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="callout-body">
+          <strong>Learn the commands first!</strong>
+          <p>Before using a GUI, it is essential to understand what is happening behind the scenes — which is exactly what you've learned so far. A GUI is a productivity tool, not a shortcut around knowledge. You should understand what WebStorm/VSCode is doing for you.</p>
+        </div>
+      </div>
+
+      <p>A <strong>GUI (Graphical User Interface)</strong> for Git doesn't require memorizing commands — instead it offers a Visual and user-friendly approach through simple buttons, panels, and menus. Many editors offer Git integration, but <strong>WebStorm's</strong> features are particularly powerful.</p>
+
+      <h3><i class="fa-solid fa-list-check"></i> Common GUI Actions</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">📁</div>
+          <h4>Init Repo</h4>
+          <p>Version Control → Create Git Repository → select folder. Same as <code>git init</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📸</div>
+          <h4>Commit</h4>
+          <p>Click the Commit icon, select files, add message, press Commit. No typing commands.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌿</div>
+          <h4>Branches</h4>
+          <p>Click branch name → New Branch. Switch by clicking the branch and selecting Checkout.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">☁️</div>
+          <h4>Push</h4>
+          <p>Click Push → Define Remote (paste URL) → Push. All upstream setup handled automatically.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⬇️</div>
+          <h4>Pull / Update</h4>
+          <p>Click Update Project → choose Merge or Rebase → OK. Same as <code>git pull</code>.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🕒</div>
+          <h4>History / Log</h4>
+          <p>Git icon at bottom left → Log view. See every commit, who made it, when, and what changed.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔀</div>
+          <h4>Merge</h4>
+          <p>In branch list, click the arrow on a branch → Merge into current. All handled visually.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🍒</div>
+          <h4>Cherry-Pick</h4>
+          <p>In Git log, find a commit → click the Cherry-Pick icon → choose changes to bring in.</p>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+        <div class="callout-body">
+          <strong>See what's happening behind the scenes</strong>
+          <p>In WebStorm: open the Git icon at the bottom left → click <strong>Console</strong>. You'll see every Git command being run for you. This is a great way to learn what the GUI is actually doing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="gui-pr" class="section-block">
+      <h3><i class="fa-solid fa-code-pull-request"></i> Pull Requests in the IDE</h3>
+      <p>One of WebStorm's coolest features is that it allows you to do all PR-related tasks directly within the IDE. You don't need to use GitHub Desktop or even open github.com:</p>
+      <ul>
+        <li>Find the <strong>Pull Requests tab</strong> on the left sidebar (GitHub icon)</li>
+        <li>Click <strong>Create Pull Request</strong> → choose From Branch → To Branch</li>
+        <li>Add title and description, assign reviewers and labels</li>
+        <li>Click <strong>Create Pull Request</strong> — it's immediately live on GitHub</li>
+        <li>Review diffs by right-clicking files → opens a split diff view</li>
+        <li>Add inline comments directly in the diff</li>
+        <li>Merge the PR from inside the IDE with three dots → <strong>Merge Pull Request</strong></li>
+      </ul>
+
+      <h3><i class="fa-solid fa-code-compare"></i> Additional GUI Power Features</h3>
+      <ul>
+        <li><strong>Diff view:</strong> See exactly what changed in each file across branches (split or unified)</li>
+        <li><strong>Delete merged branches:</strong> One click after merging</li>
+        <li><strong>Compare branches:</strong> Diff entire branches against each other</li>
+        <li><strong>Revert commit from log:</strong> Right-click a commit → Revert Commit</li>
+        <li><strong>Visual conflict resolver:</strong> Left = yours, Right = theirs, Middle = result</li>
+        <li><strong>Fetch:</strong> One-click fetch icon at top right updates all remote tracking info</li>
+      </ul>
+
+      <div class="callout info">
+        <span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span>
+        <div class="callout-body">
+          <strong>Don't feel like you're "cheating"</strong>
+          <p>At first you might feel like using a GUI makes you less of a developer. Don't. Any tool that makes you more efficient is welcome. What matters is that you understand what the IDE is doing behind the scenes — and you do, because you've learned all the underlying commands.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         QUICK REFERENCE
+         ========================================= -->
+    <section class="section-block">
+      <div class="section-number">Quick Reference</div>
+      <h2><i class="fa-solid fa-table-list"></i> Commands Cheat Sheet</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>git init</code></td><td>Initialize a new local repository</td></tr>
+          <tr><td><code>git config --global user.name 'X'</code></td><td>Set commit author name</td></tr>
+          <tr><td><code>git status</code></td><td>Show working directory status</td></tr>
+          <tr><td><code>git add .</code></td><td>Stage all changed files</td></tr>
+          <tr><td><code>git commit -m 'msg'</code></td><td>Commit staged changes</td></tr>
+          <tr><td><code>git log</code></td><td>View commit history</td></tr>
+          <tr><td><code>git checkout &lt;hash&gt;</code></td><td>View repo state at a past commit</td></tr>
+          <tr><td><code>git checkout main</code></td><td>Return to main branch (exit detached HEAD)</td></tr>
+          <tr><td><code>git remote add origin &lt;url&gt;</code></td><td>Link local repo to remote</td></tr>
+          <tr><td><code>git push -u origin main</code></td><td>Push and set upstream for main</td></tr>
+          <tr><td><code>git pull</code></td><td>Fetch and merge remote changes</td></tr>
+          <tr><td><code>git branch &lt;name&gt;</code></td><td>Create a new branch</td></tr>
+          <tr><td><code>git checkout -b &lt;name&gt;</code></td><td>Create and switch to new branch</td></tr>
+          <tr><td><code>git push -u origin &lt;branch&gt;</code></td><td>Publish local branch to remote</td></tr>
+          <tr><td><code>git merge &lt;branch&gt;</code></td><td>Merge branch into current branch</td></tr>
+          <tr><td><code>git stash</code></td><td>Temporarily save uncommitted changes</td></tr>
+          <tr><td><code>git stash list</code></td><td>List all stashes</td></tr>
+          <tr><td><code>git stash apply stash@{0}</code></td><td>Restore stashed changes</td></tr>
+          <tr><td><code>git reset --soft &lt;hash&gt;</code></td><td>Move HEAD; keep changes staged</td></tr>
+          <tr><td><code>git reset &lt;hash&gt;</code></td><td>Move HEAD; keep changes unstaged (default)</td></tr>
+          <tr><td><code>git reset --hard &lt;hash&gt;</code></td><td>Move HEAD; discard all changes</td></tr>
+          <tr><td><code>git revert &lt;hash&gt;</code></td><td>Create new commit that undoes target commit</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<footer id="footer">
+  <div class="footer-left">
+    <h3>Ultimate Git Reference Guide</h3>
+    <p>Download the companion cheat sheet — packed with advanced tips, real-world use cases, and every command covered in this course.</p>
+  </div>
+  <a class="download-btn" href="#" onclick="alert('Add your download link here!'); return false;">
+    <i class="fa-solid fa-download"></i> Download Free Guide
+  </a>
+</footer>
+
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<!-- ==================== JS ==================== -->
+<script>
+/* =============================================
+   THEME TOGGLE
+   ============================================= */
+const html = document.documentElement;
+const themeBtn = document.getElementById('theme-toggle');
+const themeIcon = themeBtn.querySelector('i');
+
+function setTheme(t) {
+  html.setAttribute('data-theme', t);
+  themeIcon.className = t === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  localStorage.setItem('git-course-theme', t);
+}
+themeBtn.addEventListener('click', () => {
+  setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+const savedTheme = localStorage.getItem('git-course-theme');
+if (savedTheme) setTheme(savedTheme);
+
+/* =============================================
+   HAMBURGER + MOBILE OVERLAY
+   ============================================= */
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebar-overlay');
+const hamburger = document.getElementById('hamburger-btn');
+
+function openSidebar() {
+  sidebar.classList.add('open');
+  sidebarOverlay.classList.add('visible');
+}
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('visible');
+}
+hamburger.addEventListener('click', () =>
+  sidebar.classList.contains('open') ? closeSidebar() : openSidebar()
+);
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+/* =============================================
+   TOC SECTION TOGGLE
+   ============================================= */
+function toggleSection(el) {
+  const section = el.closest('.toc-section');
+  const isOpen = section.classList.toggle('open');
+  el.classList.toggle('open', isOpen);
+}
+
+/* =============================================
+   NAV TO SECTION  (replaces broken scrollTo)
+   ============================================= */
+function navTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top, behavior: 'smooth' });
+  closeSidebar();
+}
+
+/* =============================================
+   ACTIVE TOC HIGHLIGHT + AUTO-EXPAND + SCROLL
+   ============================================= */
+const tocLinks = document.querySelectorAll('.toc-link');
+const sectionIds = [
+  'hero','why-git','install','config','repos',
+  'tracking','committing','commit-messages','history','checkout-commit',
+  'git-vs-github','remotes','push-pull',
+  'branches','upstream','pull-requests','team-workflow',
+  'why-conflicts','resolve-conflicts',
+  'git-stash','git-reset','git-revert',
+  'gui','gui-pr'
+];
+
+// Pre-build map: id → link element
+const tocMap = {};
+tocLinks.forEach(link => {
+  const m = (link.getAttribute('onclick') || '').match(/navTo\('([^']+)'\)/);
+  if (m) tocMap[m[1]] = link;
+});
+
+function getActiveId() {
+  let active = sectionIds[0];
+  for (const id of sectionIds) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (el.getBoundingClientRect().top - 140 <= 0) active = id;
+    else break;
+  }
+  return active;
+}
+
+function updateTOC() {
+  const activeId = getActiveId();
+  tocLinks.forEach(l => l.classList.remove('active'));
+  const link = tocMap[activeId];
+  if (!link) return;
+  link.classList.add('active');
+
+  // Auto-expand the parent section if collapsed
+  const sec = link.closest('.toc-section');
+  if (sec && !sec.classList.contains('open')) {
+    sec.classList.add('open');
+    const title = sec.querySelector('.toc-section-title');
+    if (title) title.classList.add('open');
+  }
+
+  // Scroll active link into view within the sidebar
+  const sbEl = document.getElementById('sidebar');
+  const lr = link.getBoundingClientRect();
+  const sr = sbEl.getBoundingClientRect();
+  if (lr.top < sr.top + 16 || lr.bottom > sr.bottom - 16) {
+    link.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+window.addEventListener('scroll', updateTOC, { passive: true });
+updateTOC();
+
+/* =============================================
+   PROGRESS BAR
+   ============================================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0) + '%';
+}, { passive: true });
+
+/* =============================================
+   BACK TO TOP
+   ============================================= */
+const btt = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => {
+  btt.classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
+
+/* =============================================
+   COPY BUTTON  (with execCommand fallback)
+   ============================================= */
+function copyCode(btn) {
+  const text = btn.closest('.code-block').querySelector('pre').innerText;
+  const done = () => {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = Object.assign(document.createElement('textarea'), {
+    value: text,
+    style: 'position:fixed;top:-9999px;left:-9999px;opacity:0'
+  });
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); cb(); } catch (_) {}
+  document.body.removeChild(ta);
+}
+
+/* =============================================
+   SEARCH  — all occurrences, counter, keyboard nav
+   ============================================= */
+const searchInput = document.getElementById('search-bar');
+const searchClear = document.getElementById('search-clear');
+const searchCount = document.getElementById('search-count');
+const contentEl   = document.getElementById('content');
+
+let marks = [];
+let markIdx = 0;
+let searchTimer;
+
+// Walk all text nodes and wrap every occurrence
+function doMark(root, term) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const tag = node.parentElement && node.parentElement.tagName;
+      if (['SCRIPT','STYLE','INPUT','TEXTAREA'].includes(tag)) return NodeFilter.FILTER_REJECT;
+      return node.textContent.toLowerCase().includes(term)
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }
+  });
+  const nodes = [];
+  let n; while ((n = walker.nextNode())) nodes.push(n);
+
+  nodes.forEach(node => {
+    const frag = document.createDocumentFragment();
+    let rest = node.textContent, lower = rest.toLowerCase(), i;
+    while ((i = lower.indexOf(term)) !== -1) {
+      if (i > 0) frag.appendChild(document.createTextNode(rest.slice(0, i)));
+      const m = document.createElement('mark');
+      m.textContent = rest.slice(i, i + term.length);
+      frag.appendChild(m);
+      marks.push(m);
+      rest = rest.slice(i + term.length);
+      lower = rest.toLowerCase();
+    }
+    if (rest) frag.appendChild(document.createTextNode(rest));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+
+function clearMarks() {
+  marks.forEach(m => {
+    if (!m.parentNode) return;
+    const t = document.createTextNode(m.textContent);
+    m.parentNode.replaceChild(t, m);
+  });
+  contentEl.querySelectorAll('*').forEach(el => el.normalize && el.normalize());
+  marks = []; markIdx = 0;
+}
+
+function focusMark(i) {
+  marks.forEach((m, j) => m.classList.toggle('mark-active', j === i));
+  if (marks[i]) marks[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function syncSearchUI() {
+  const hasText = searchInput.value.length > 0;
+  searchClear.classList.toggle('visible', hasText);
+  if (marks.length > 0) {
+    searchCount.textContent = (markIdx + 1) + '/' + marks.length;
+    searchCount.classList.add('visible');
+  } else {
+    searchCount.textContent = '';
+    searchCount.classList.remove('visible');
+  }
+}
+
+function runSearch() {
+  clearMarks();
+  const term = searchInput.value.trim().toLowerCase();
+  if (term.length >= 2) {
+    doMark(contentEl, term);
+    if (marks.length) focusMark(0);
+  }
+  syncSearchUI();
+}
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(runSearch, 250);
+});
+
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    searchInput.value = ''; clearMarks(); syncSearchUI(); searchInput.blur(); return;
+  }
+  if (e.key === 'Enter' && marks.length) {
+    e.preventDefault();
+    markIdx = e.shiftKey
+      ? (markIdx - 1 + marks.length) % marks.length
+      : (markIdx + 1) % marks.length;
+    focusMark(markIdx); syncSearchUI();
+  }
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = ''; clearMarks(); syncSearchUI(); searchInput.focus();
+});
+
+// Ctrl+K / Cmd+K → focus search bar
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault(); searchInput.focus(); searchInput.select();
+  }
+});
+
+/* =============================================
+   TERMINAL TIPS  (fixed fade animation)
+   ============================================= */
+const tips = [
+  'Always run git pull before you start coding in the morning.',
+  'Use git checkout -b feature/name to create and switch in one step.',
+  'Commit often — small commits are easier to revert and review.',
+  'Write commit messages in imperative mood: "Fix bug" not "Fixed bug".',
+  'Use git stash when you need to context-switch without committing.',
+  'git log --oneline shows a compact history — great for quick scans.',
+  'Never force-push to main/master unless you truly know what you are doing.',
+  'git diff shows unstaged changes; git diff --staged shows staged ones.',
+  'Use git reset --hard carefully — it permanently discards working changes.',
+  'git revert is safer than reset when undoing commits already pushed.',
+  'Name branches descriptively: fix/login-bug, feature/user-auth.',
+  'Review diffs before committing: git diff or use your IDE diff view.',
+  'git blame <file> shows who last modified each line.',
+  'Use git cherry-pick <hash> to bring one commit from another branch.',
+  'Add a .gitignore to prevent committing node_modules, .env, build artifacts.'
+];
+let tipIdx = Math.floor(Math.random() * tips.length);
+const termOut = document.getElementById('term-output');
+
+function showTip(text) {
+  // Force reflow before re-applying transition so fade works reliably
+  termOut.style.transition = 'none';
+  termOut.style.opacity = '0';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    termOut.style.transition = 'opacity 0.45s ease';
+    termOut.style.opacity = '1';
+    termOut.textContent = '> ' + text;
+  }));
+}
+
+function nextTip() {
+  tipIdx = (tipIdx + 1) % tips.length;
+  showTip(tips[tipIdx]);
+}
+
+showTip(tips[tipIdx]);
+setInterval(nextTip, 8000);
+</script>
+</body>
+</html>
